@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心语·岁华诗笺 - 你的专属AI诗集</title>
+    <meta name="description" content="用AI将你的点滴心意凝成隽永的诗行，定制专属于你的电子诗笺。">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Serif+SC:wght@300;500;700&family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&family=ZCOOL+XiaoWei&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script type="text/javascript" src="assets/js/GlslCanvas.js"></script>
+</head>
+
+<body>
+    <div id="app">
+        <!-- WebGL Background Layer -->
+        <div class="background-canvas-container">
+            <canvas id="glcanvas"></canvas>
+        </div>
+
+        <div class="ui-layer">
+            <!-- Scene Hamburger Menu -->
+            <button id="scene-toggle" class="hamburger-menu" title="环境场景设置">
+                <span></span><span></span><span></span>
+            </button>
+            
+            <!-- Scene Settings Drawer -->
+            <div id="scene-drawer" class="scene-drawer glass-panel hidden">
+                <div class="drawer-header">
+                    <h3>环境氛围</h3>
+                    <button id="close-scene-drawer" class="icon-btn">&times;</button>
+                </div>
+                <div class="drawer-content">
+                    <div class="setting-group">
+                        <div class="setting-header">
+                            <span>光线与时间 (Brightness)</span>
+                            <span id="brightness-value" class="value-badge">70%</span>
+                        </div>
+                        <input type="range" id="brightness-slider" min="0" max="1" step="0.05" value="0.7" class="custom-slider">
+                    </div>
+                    <div class="setting-group">
+                        <div class="setting-header">
+                            <span>窗外雨量 (Rain intensity)</span>
+                            <span id="rain-value" class="value-badge">40%</span>
+                        </div>
+                        <input type="range" id="rain-slider" min="0" max="1" step="0.05" value="0.4" class="custom-slider">
+                    </div>
+                    <div class="setting-group" style="margin-top: 24px;">
+                        <div class="setting-header">
+                            <span>窗外色调 (Atmosphere)</span>
+                        </div>
+                        <div class="theme-circles">
+                            <button class="theme-circle active" data-theme-id="0.0" title="赛博霓虹" style="background: linear-gradient(135deg, #00e5ff, #ff007f);"></button>
+                            <button class="theme-circle" data-theme-id="1.0" title="迷雾森林" style="background: linear-gradient(135deg, #3d5a45, #1a2a1d);"></button>
+                            <button class="theme-circle" data-theme-id="2.0" title="深海之触" style="background: linear-gradient(135deg, #0055ff, #0a1a3a);"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <!-- Settings Button -->
+        <button id="settings-toggle" class="icon-btn" title="API 设置">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path
+                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+                </path>
+            </svg>
+        </button>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal hidden">
+            <div class="modal-content glass-panel">
+                <h2>API 设置</h2>
+                <p class="settings-hint">请填入你的 DeepSeek API Key。该 Key 将仅保存在你的浏览器本地。</p>
+                <div class="input-group">
+                    <label class="input-label">DeepSeek API Key</label>
+                    <input type="password" id="api-key-input" placeholder="输入 sk-..." spellcheck="false">
+                </div>
+                <div class="input-group" style="margin-top: 16px;">
+                    <label class="input-label">专属落款 (署名)</label>
+                    <input type="text" id="author-name-input" placeholder="例如：无名氏" spellcheck="false" maxlength="12">
+                </div>
+                <div class="settings-options" style="margin-top: 24px;">
+                    <div class="setting-item">
+                        <span>书写方向</span>
+                        <div class="segmented-control" id="direction-control">
+                            <button class="segment" data-type="layoutMode" data-value="vertical">古风竖排</button>
+                            <button class="segment" data-type="layoutMode" data-value="horizontal">现代横排</button>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span>诗歌形式</span>
+                        <div class="segmented-control" id="tone-control">
+                            <button class="segment" data-type="poemTone" data-value="classical">律诗古风</button>
+                            <button class="segment" data-type="poemTone" data-value="modern">现代自由</button>
+                        </div>
+                    </div>
+                    <div class="setting-item-block">
+                        <div class="setting-label-row">
+                            <span>建议篇幅</span>
+                            <span id="length-value" class="value-badge">40 字</span>
+                        </div>
+                        <input type="range" id="length-slider" min="0" max="100" step="5" value="40"
+                            class="custom-slider">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button id="save-settings" class="primary-btn mini">保存并应用</button>
+                    <button id="close-settings" class="text-btn">取消</button>
+                </div>
+            </div>
+        </div>
+
+        <section id="input-page" class="view active">
+            <div class="container glass-content">
+                <header class="header animate-in">
+                    <h1 id="current-question">今天哪一秒的风，让你忽然想把名字念给TA听？</h1>
+                </header>
+
+                <div class="input-section animate-in delay-1">
+                    <textarea id="letter-input" placeholder="输入只属于你们的暗号或碎片..." maxlength="100"></textarea>
+                    <div class="char-counter"><span id="char-count">0</span> / 100</div>
+                </div>
+
+                <div class="style-chips-section animate-in delay-2">
+                    <span class="fragments-title"
+                        style="margin-bottom: 8px; display: block; padding-left: 12px;">诗歌风格设定</span>
+                    <div class="style-chips-scroll" id="style-chips-container">
+                        <button class="style-chip active" data-style="midnight">迷幻的午夜时差</button>
+                        <button class="style-chip" data-style="wheat">麦田里的烈日</button>
+                        <button class="style-chip" data-style="dream">分叉路径的梦境</button>
+                        <button class="style-chip" data-style="earth">尘埃里的余晖</button>
+                    </div>
+                </div>
+
+                <div class="fragments-section animate-in delay-2">
+                    <div class="fragments-header">
+                        <div style="display: flex; align-items: center; gap: 16px;">
+                            <span class="fragments-title">灵感碎片</span>
+                            <label class="title-toggle">
+                                <input type="checkbox" id="require-title-checkbox">
+                                <span class="toggle-text">生成专属意象标题</span>
+                            </label>
+                        </div>
+                        <button id="refresh-tags-btn" class="refresh-btn">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 2v6h-6"></path>
+                                <path d="M3 12a9 9 0 1 0 2.13-5.83L21 8"></path>
+                            </svg>
+                            换一批
+                        </button>
+                    </div>
+                    <div class="fragments-scroll" id="fragments-container">
+                        <!-- Fragments will be dynamically injected here -->
+                    </div>
+                </div>
+
+                <div class="action-section animate-in delay-3">
+                    <button id="generate-btn" class="primary-btn">Start writing</button>
+                    <p id="loading-text" class="hidden">正在把你的心事折成纸飞机...</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="poem-page" class="view hidden">
+            <div class="canvas-wrapper glass-panel">
+                <canvas id="poemCanvas"></canvas>
+                <div class="typewriter-container">
+                    <pre id="poem-text" class="vertical-text"></pre>
+                    <div id="poem-signature" class="poem-signature"></div>
+                </div>
+            </div>
+
+            <div class="poem-actions">
+                <button id="save-btn" class="secondary-btn">封装心意 (保存)</button>
+                <button id="copy-btn" class="secondary-btn">复制文字</button>
+                <button id="back-btn" class="text-btn">返回修改</button>
+            </div>
+        </section>
+
+        <!-- Image Preview Modal (For Long Press / Right Click Save) -->
+        <div id="image-modal" class="modal hidden">
+            <div class="modal-content glass-panel image-preview-content">
+                <div class="modal-header">
+                    <h3 style="margin: 0; font-size: 16px;">凝结完成</h3>
+                    <p style="margin: 6px 0 0 0; font-size: 12px; color: var(--color-text-hint);">请长按图片（或右键）保存至相册 / 电脑
+                    </p>
+                </div>
+                <div class="preview-container">
+                    <img id="preview-image" src="" alt="您的专属诗笺">
+                </div>
+                <div class="modal-actions" style="flex-direction: column; gap: 8px; margin-top: 16px;">
+                    <button id="download-image-btn" class="primary-btn" style="width: 100%;">保存到本地 (下载图片)</button>
+                    <button id="close-image-modal" class="text-btn" style="width: 100%;">返回</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="hidden"></div>
+        </div> <!-- End of ui-layer -->
+    </div>
+
+    <!-- 引入 html2canvas，使用国内高速稳定的 staticfile CDN，防网络拦截 -->
+    <script src="https://cdn.staticfile.net/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
