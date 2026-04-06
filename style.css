@@ -515,14 +515,11 @@ button {
 
 .fragments-scroll {
     display: flex;
+    flex-wrap: wrap; /* 关键：允许换行 */
     gap: var(--spacing-sm);
-    overflow-x: auto;
+    justify-content: flex-start;
     padding-bottom: var(--spacing-md);
-    /* 核心：确保手机端丝滑横向滚动，并隐藏滚动条 */
-    -webkit-overflow-scrolling: touch; 
-    scrollbar-width: none; 
 }
-.fragments-scroll::-webkit-scrollbar { display: none; }
 
 .fragment-item {
     font-family: var(--font-family-poem);
@@ -846,52 +843,127 @@ button {
 }
 
 /* =========================================================
-   手机端适配 (Responsive Media Query)
+   手机端适配 (Responsive Media Query) - 深度优化版
    ========================================================= */
 @media screen and (max-width: 600px) {
-    #input-page .container {
-        padding: 16px !important;
-        margin-top: 20px;
+    /* 1. 整体布局：确保容器宽度为 100% 并防止溢出 */
+    #input-page {
+        align-items: center; /* 保持垂直居中，但增加内边距防止太靠顶 */
+        padding: 40px 0;
+        overflow-y: auto;
     }
 
+    #input-page .container {
+        width: 92%; /* 宽度占 92%，留出左右各 4% 的边距 */
+        max-width: none;
+        padding: 20px 16px !important; /* 强制覆盖，减少内边距 */
+        margin: 20px auto !important; /* 增加上下间距，防止太靠上 */
+    }
+
+    /* 2. 核心元素：确保宽度自适应且不溢出 */
     .glass-content {
-        padding: 16px 20px !important;
+        padding: 24px 16px !important;
+        width: 100% !important;
     }
 
     .header h1 {
-        font-size: 1.1rem !important;
+        font-size: 1.2rem !important;
         line-height: 1.5;
-        margin-bottom: 24px;
+        margin-bottom: 20px;
+        width: 100%;
+        word-wrap: break-word;
         word-break: break-all;
+    }
+
+    .input-section {
+        width: 100%;
     }
 
     #letter-input {
         padding: 16px 20px;
         font-size: 15px;
+        border-radius: 20px;
+        width: 100%;
+    }
+
+    /* 2.5 风格选择器：手机端改为两排显示 */
+    .style-chips-scroll {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr; /* 核心：平分为两列 */
+        gap: 10px;
+        padding: 0 4px !important;
+        overflow: visible !important;
+        width: 100%;
     }
 
     .style-chip {
-        padding: 5px 10px;
-        font-size: 12px;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 10px 4px !important;
+        font-size: 12px !important;
+        text-align: center;
+        justify-content: center;
+        white-space: normal !important; /* 允许在窄屏下微量换行防止溢出 */
+        display: flex !important;
+        align-items: center;
+    }
+
+    /* 3. 碎片布局：改为自动换行排版 */
+    .fragments-scroll {
+        width: 100%;
+        margin-left: 0;
+        padding: 0;
+        justify-content: center; /* 碎片在手机端居中排布 */
+        gap: 10px;
     }
 
     .fragment-item {
-        padding: 3px 10px;
+        padding: 6px 14px;
         font-size: 13px;
+        border-radius: 12px;
+        flex: 0 1 auto; /* 自动宽度 */
     }
 
-    /* 调小按钮，留出更多空间 */
+    .fragments-header {
+        padding: 0 4px;
+        flex-wrap: wrap; /* 允许换一批按钮换行，防止挤压 */
+        gap: 8px;
+    }
+
+    .fragments-header > div {
+        flex: 1;
+        min-width: 150px;
+    }
+
+    /* 4. 按钮优化 */
+    .action-section {
+        width: 100%;
+        margin-top: 24px;
+    }
+
     .primary-btn {
         width: 100%;
+        max-width: 280px;
         padding: 14px;
-        font-size: 15px;
+        font-size: 16px;
     }
 
-    /* 修复设置模态框在小屏上的高度 */
-    .modal-content {
+    /* 5. 修复结果页 (Poem Page) */
+    #poem-page {
+        padding: 20px 10px;
+    }
+
+    .canvas-wrapper {
         width: 95%;
-        padding: 20px;
-        max-height: 90vh;
-        overflow-y: auto;
+        min-height: 400px;
+    }
+
+    .typewriter-container {
+        padding: 40px 20px;
+    }
+
+    #poem-text {
+        font-size: 16px;
+        line-height: 2.2;
     }
 }
