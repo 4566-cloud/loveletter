@@ -400,7 +400,7 @@ class App {
                 [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
             }
             
-            const selected = shuffled.slice(0, 8);
+            const selected = shuffled.slice(0, 7);
 
             selected.forEach(text => {
                 const btn = document.createElement('button');
