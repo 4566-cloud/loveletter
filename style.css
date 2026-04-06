@@ -1,3 +1,7 @@
+* {
+  box-sizing: border-box;
+}
+
 :root {
   /* -- 字体定义 -- */
   /* 主体UI字体：Inter (通过你的Google Fonts链接引入) - 简洁、现代，用于非诗歌文本 */
@@ -841,3 +845,53 @@ button {
     font-size: 12px;
 }
 
+/* =========================================================
+   手机端适配 (Responsive Media Query)
+   ========================================================= */
+@media screen and (max-width: 600px) {
+    #input-page .container {
+        padding: 16px !important;
+        margin-top: 20px;
+    }
+
+    .glass-content {
+        padding: 16px 20px !important;
+    }
+
+    .header h1 {
+        font-size: 1.1rem !important;
+        line-height: 1.5;
+        margin-bottom: 24px;
+        word-break: break-all;
+    }
+
+    #letter-input {
+        padding: 16px 20px;
+        font-size: 15px;
+    }
+
+    .style-chip {
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+
+    .fragment-item {
+        padding: 3px 10px;
+        font-size: 13px;
+    }
+
+    /* 调小按钮，留出更多空间 */
+    .primary-btn {
+        width: 100%;
+        padding: 14px;
+        font-size: 15px;
+    }
+
+    /* 修复设置模态框在小屏上的高度 */
+    .modal-content {
+        width: 95%;
+        padding: 20px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+}
